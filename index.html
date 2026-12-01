@@ -217,6 +217,7 @@ button:active{transform:scale(.93)}
 .mchk{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .mc{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:8px 12px;cursor:pointer}
 .mc.on{border-color:var(--g5);background:rgba(var(--cy),.14);font-weight:700}.mc input{width:auto;margin:0}
+.btn.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:6px}
 </style>
 </head>
 <body>
@@ -337,7 +338,7 @@ const isEnc=b=>b&&b.length>512&&b[0]===0xD0&&b[1]===0xCF&&b[2]===0x11&&b[3]===0x
 return{encrypt,decrypt,isEnc,ecb,cfbRead,cfbWrite}})();
 
 const XPW='113355';
-const KEY='muallim-v1',MAXS=35,VER='19';
+const KEY='muallim-v1',MAXS=35,VER='21';
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0},rnd=v=>Math.round((+v+Number.EPSILON)*100)/100;
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
@@ -388,7 +389,7 @@ function heroSync(){const h=document.querySelector('.hero');if(!h)return;const b
   const sl=h.querySelector('.hsel');if(sl)sl.innerHTML=`<option value="" selected hidden>تغيير الحلقة</option>${S.halaqat.map(x=>`<option value="${x.id}">${x.id===S.cur?'✓ ':''}${esc(x.name||'حلقة')}</option>`).join('')}<option value="__new">＋ إضافة حلقة</option>`;
   const pl=h.querySelector('.ppl');if(pl)pl.innerHTML=`<span class="pp"><i>المعلم</i><u>${esc(S.teacher||'—')}</u></span>${H().sup?`<span class="pp"><i>المشرف</i><u>${esc(H().sup)}</u></span>`:''}`}
 function monthSel(){return `<div class="card"><div class="mon"><label class="sub" for="msel" style="white-space:nowrap">الشهر</label><select id="msel" data-f="mon">${S.months.slice().sort().map(m=>`<option value="${m}"${m===S.mon?' selected':''}>${esc('⁦'+monTxt(m)+'⁩')}</option>`).join('')}</select><button class="btn sm gold" data-a="newmon">${ico('plus',16)} شهر جديد</button></div></div>`}
-function fieldBlock(s,f,e){const [k,l]=f;if(k==='int'&&isBig(s.path))return '';const v=e[k]??'';
+function fieldBlock(s,f,e){const [k,l]=f;if(k==='int'&&isBig(s.path))return '';const v=e[k]??(k==='track'?'1':'');
   return `<div class="fl"><label>${l}</label><div class="st"><button data-a="stp" data-s="${s.id}" data-k="${k}" data-d="-1" aria-label="إنقاص">−</button><input inputmode="decimal" data-in="${s.id}" data-k="${k}" value="${esc(v)}" placeholder="0" aria-label="${l}"><button data-a="stp" data-s="${s.id}" data-k="${k}" data-d="1" aria-label="زيادة">+</button></div></div>`}
 function brief(e){const p=[];if(e.hifz)p.push('حفظ '+e.hifz);if(e.rev)p.push('مراجعة '+e.rev);if(e.exam)p.push('اختبار '+e.exam);return p.join(' · ')}
 function card(s,i){const e=ent(S.mon,S.wk,s.id),big=isBig(s.path),op=ui.open===s.id;
@@ -410,7 +411,7 @@ function viewSummary(){
   if(so==='reg'){const ix=new Map(sts.map((s,i)=>[s.id,i]));rows.sort((x,y)=>ix.get(x.s.id)-ix.get(y.s.id))}else if(ord)rows.sort(ord);
   const tot=k=>rnd(rows.reduce((s,r)=>s+r.a[k],0));
   return monthSel()+`<div class="card"><div class="mon"><label class="sub" for="ssel" style="white-space:nowrap">التصفية</label><select id="ssel" data-f="sort">${SO.map(([k,l])=>`<option value="${k}"${k===so?' selected':''}>${l}</option>`).join('')}</select></div></div><div class="card"><h2>ملخص الشهر <span class="sub">كل الأسابيع</span></h2><div class="scroll"><table><thead><tr><th>#</th><th class="n">الاسم</th><th>المسار</th><th>الحفظ</th><th>المراجعة</th><th>الدروس</th><th>التفاعل</th><th>الاختبار</th><th>المضمار</th><th>المجموع</th></tr></thead><tbody>`+
-   rows.map(r=>`<tr><td><span class="rk${r.rk<4?' r'+r.rk:''}">${r.rk}</span></td><td class="n">${esc(r.s.name)}</td><td>${esc(gKey(r.s))}</td><td>${r.a.hifz}</td><td>${r.a.rev}</td><td>${r.a.les}</td><td>${r.a.int}</td><td>${r.a.exam}</td><td>${r.a.track}</td><td><b>${r.a.total}</b></td></tr>`).join('')+
+   rows.map(r=>`<tr><td><span class="rk${r.rk<4?' r'+r.rk:''}">${r.rk}</span></td><td class="n">${esc(r.s.name)}</td><td>${esc(gKey(r.s))}</td><td>${r.a.hifz}</td><td>${r.a.rev}</td><td>${r.a.les}</td><td>${r.a.int}</td><td>${r.a.exam}</td><td>${Math.max(1,r.a.track)}</td><td><b>${r.a.total}</b></td></tr>`).join('')+
    `<tr><td></td><td class="n">المجموع</td><td></td>${['hifz','rev','les','int','exam'].map(k=>`<td><b>${tot(k)}</b></td>`).join('')}<td></td><td><b>${tot('total')}</b></td></tr></tbody></table></div><div class="sub" style="margin-top:8px">المضمار يُؤخذ أعلى قيمة في الأسابيع ولا يدخل في المجموع. الترتيب: الاختبار ثم المجموع ثم الحفظ.</div></div>`;
 }
 const pOpts=sel=>S.paths.map(p=>`<option value="${esc(p.code)}"${p.code===sel?' selected':''}>${esc(p.code)} – ${esc(p.name)}</option>`).join('');
@@ -434,12 +435,12 @@ function viewStudents(){
 const canShare=()=>{try{return navigator.canShare&&navigator.canShare({files:[new File([''],'a.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})]})}catch(e){return false}};
 function xSel(){const ms=S.months.slice().sort(),cur=(ui.xms||[]).filter(m=>ms.includes(m));return cur.length?cur:[S.mon]}
 function viewExport(){const sel=new Set(xSel()),multi=S.halaqat.filter(h=>h.students.length).length>1,cs=canShare();
-  const btn=(a,sa,txt)=>`<div class="row" style="margin-top:10px"><button class="btn pri" style="flex:1" data-a="${a}">${ico('down',18)} ${txt}</button>${cs?`<button class="btn gold" data-a="${sa}" aria-label="مشاركة">${ico('share',18)} مشاركة</button>`:''}</div>`;
+  const btn=(a,sa,txt)=>`<div class="row" style="margin-top:10px"><button class="btn pri one" style="flex:1;min-width:0" data-a="${a}">${ico('down',18)} ${txt}</button>${cs?`<button class="btn gold" data-a="${sa}" aria-label="مشاركة">${ico('share',18)} مشاركة</button>`:''}</div>`;
   return `<div class="card"><h2>تصدير ملف للمشرف</h2><div class="sub">ملف Excel بنموذج «الحلقة المفرغة» معبّأ بطلابك وعلاماتك وتواريخ الأسابيع، ومقفول بكلمة سر خاصة بالمشرف. كل شهر في ورقة مستقلة، واسمها: اسم الحلقة + رقم الشهر.</div>
   <label class="f">الأشهر المراد تصديرها</label><div class="mchk">${S.months.slice().sort().map(x=>`<label class="mc${sel.has(x)?' on':''}"><input type="checkbox" data-xm="${x}"${sel.has(x)?' checked':''}><span>${esc('\u2066'+monTxt(x)+'\u2069')}</span></label>`).join('')}</div>
   <div class="sub" style="margin-top:6px">المحدّد: ${sel.size} ${sel.size===1?'شهر':'أشهر'}</div>
-  ${btn('exp','shr','تنزيل حلقة «'+esc(H().name||'')+'»')}
-  ${multi?btn('expall','shrall','تنزيل كل الحلقات (ورقة لكل حلقة وشهر)'):''}</div>`;
+  ${btn('exp','shr','تنزيل ملف الحلقة')}
+  ${multi?btn('expall','shrall','تنزيل كل الحلقات'):''}</div>`;
 }
 function viewSettings(){
   return `<div class="card"><h2>بيانات المعلم</h2><label class="f">اسم المعلم</label><input data-set="teacher" value="${esc(S.teacher)}"></div>
@@ -489,7 +490,9 @@ function recompute(sid){const s=H().students.find(x=>x.id===sid),e=ent(S.mon,S.w
   const c=$('#c-'+sid);if(c)c.classList.toggle('done',hasData(e));const pg=$('#pg');if(pg){const n=H().students.length,d=H().students.filter(x=>hasData(ent(S.mon,S.wk,x.id))).length;pg.style.width=(n?d/n*100:0)+'%'}}
 function setVal(sid,k,v){const key=wkKey(S.mon,S.wk),E=H().entries;const m=E[key]||(E[key]={});const e=m[sid]||(m[sid]={});if(v===''||v==null)delete e[k];else e[k]=v;if(!Object.keys(e).length)delete m[sid]}
 document.addEventListener('input',ev=>{const t=ev.target;
-  if(t.dataset.in){setVal(t.dataset.in,t.dataset.k,t.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.').replace(',','.'));save();recompute(t.dataset.in);return}
+  if(t.dataset.in){let vv=t.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.').replace(',','.');
+    if(t.dataset.k==='track'&&vv!==''&&!(parseFloat(vv)>=1)){vv='1';t.value='1'}
+    setVal(t.dataset.in,t.dataset.k,vv);save();recompute(t.dataset.in);return}
   if(t.dataset.sn){const s=H().students.find(x=>x.id===t.dataset.sn);if(s){s.name=t.value;save()}return}
   if(t.dataset.hn){const h=S.halaqat.find(x=>x.id===t.dataset.hn);h.name=t.value;save();heroSync();return}
   if(t.dataset.hs){const h=S.halaqat.find(x=>x.id===t.dataset.hs);h.sup=t.value;save();heroSync();return}
@@ -510,7 +513,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]
   if(a==='wdate'){askWeek();return}
   if(a==='open'){ui.open=ui.open===b.dataset.s?'':b.dataset.s;render();const c=$('#c-'+ui.open);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(a==='stp'){const s=H().students.find(x=>x.id===b.dataset.s),k=b.dataset.k,st=FLD.find(f=>f[0]===k)[2],e=ent(S.mon,S.wk,s.id);
-    const v=rnd(Math.max(0,num(e[k])+st*(+b.dataset.d)));setVal(s.id,k,(v===0&&+b.dataset.d<0)?'':String(v));save();const inp=document.querySelector(`[data-in="${s.id}"][data-k="${k}"]`);if(inp)inp.value=ent(S.mon,S.wk,s.id)[k]??'';recompute(s.id);return}
+    const mn=k==='track'?1:0,v=rnd(Math.max(mn,num(k==='track'&&e[k]===undefined?1:e[k])+st*(+b.dataset.d)));setVal(s.id,k,(mn===0&&v===0&&+b.dataset.d<0)?'':String(v));save();const inp=document.querySelector(`[data-in="${s.id}"][data-k="${k}"]`);if(inp)inp.value=ent(S.mon,S.wk,s.id)[k]??(k==='track'?'1':'');recompute(s.id);return}
   if(a==='newmon'){const o=await box('إضافة شهر',`<label class="f">اختر الشهر (يمكن اختيار شهر سابق)</label><input type="month" id="nm" value="${nextMon(S.months.slice().sort().pop())}">`,'<button class="btn pri" style="flex:1" data-x="go">إضافة</button><button class="btn" data-x="no">إلغاء</button>');
     o.onclick=e=>{const x=e.target.dataset.x;if(e.target===o||x==='no'){o.remove();return}if(x!=='go')return;const v=o.querySelector('#nm').value;if(!/^\d{4}-\d{2}$/.test(v)){toast('اختر الشهر');return}
       const had=S.months.includes(v);if(!had){S.months.push(v);S.months.sort()}S.mon=v;S.wk=1;ui.open='';save();o.remove();render();toast(had?'تم الانتقال إلى شهر '+monTxt(v):'أُضيف شهر '+monTxt(v))};return}
@@ -527,7 +530,11 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]
     S.paths.push({code:c,name:n,...($('#npl').checked?{nolevel:1}:{}),...($('#npb').checked?{big:1}:{})});save();render();toast('أُضيف المسار');return}
   if(a==='exp'||a==='shr'||a==='expall'||a==='shrall'){if(ui.xbusy)return;ui.xbusy=true;toast('جارٍ تجهيز الملف…');
     try{const all=a==='expall'||a==='shrall',r=await buildXlsx(xSel(),all?S.halaqat.filter(h=>h.students.length):[H()]);if(!r)return;
-      if(a==='shr'||a==='shrall'){await navigator.share({files:[new File([r.blob],r.name,{type:r.blob.type})],title:r.name})}else{dl(r.blob,r.name);toast('تم تجهيز الملف')}}catch(e){if(e&&e.name!=='AbortError')toast('تعذّر التصدير')}finally{ui.xbusy=false}return}
+      if(a==='shr'||a==='shrall'){const f=new File([r.blob],r.name,{type:r.blob.type});ui.xbusy=false;
+        const o=await box('الملف جاهز للمشاركة',`<div class="sub" style="word-break:break-all">${esc(r.name)}</div><div class="sub" style="margin-top:6px">اضغط «مشاركة» ثم اختر واتساب أو تلغرام.</div>`,'<button class="btn pri" style="flex:1" data-x="share">مشاركة</button><button class="btn" data-x="no">إغلاق</button>');
+        o.onclick=async e=>{const x=e.target.dataset.x;if(e.target===o||x==='no'){o.remove();return}if(x!=='share')return;
+          try{await navigator.share({files:[f],title:r.name});o.remove()}catch(er){if(er&&er.name==='AbortError')return;try{if(navigator.share)await navigator.share({title:r.name,text:r.name})}catch(_){}toast('تعذّرت المشاركة، استخدم زر التنزيل')}};return}
+      dl(r.blob,r.name);toast('تم تجهيز الملف')}catch(e){toast('تعذّر التصدير')}finally{ui.xbusy=false}return}
   if(a==='bk'){dl(new Blob([JSON.stringify(S)],{type:'application/json'}),`نسخة ارتقاء المعلم ${today()}.json`);try{localStorage.setItem(LB,String(Date.now()))}catch(e){}render();return}
   if(a==='reset'){if(!ask('reset'))return;localStorage.removeItem(KEY);localStorage.removeItem(BAK);localStorage.removeItem(LB);location.reload();return}
   if(a==='feat'){showFeat();return}
@@ -576,15 +583,17 @@ function parseSheet(sh){
       FLD.forEach(([f])=>{const c=maps[k][f];if(c&&row[c]!==undefined&&row[c]!==''&&isFinite(Number(row[c])))e[f]=String(Number(row[c]))});wks.push(e)}
     students.push({name:String(nm).trim(),path:m0.path?String((R[r]||{})[m0.path]??'').trim():'',wks})}
   const g=c=>R[2]&&R[2][c]!==undefined?String(R[2][c]).trim():'',wd=[];
-  hdrs.slice(0,5).forEach((hr,k)=>{const t=(R[hr-2]||{}).D,mm=t&&String(t).match(/(\d{4}-\d{2}-\d{2}).*?(\d{4}-\d{2}-\d{2})/);wd[k]=mm?{f:mm[1],t:mm[2]}:null});
+  hdrs.slice(0,5).forEach((hr,k)=>{const t=Object.values(R[hr-2]||{}).join(' '),mm=t&&String(t).match(/(\d{4}-\d{2}-\d{2}).*?(\d{4}-\d{2}-\d{2})/);wd[k]=mm?{f:mm[1],t:mm[2]}:null});
   const em=g('E').match(/(\d{1,2})\s*\/\s*(\d{4})/),mon=em&&+em[1]>=1&&+em[1]<=12?em[2]+'-'+String(+em[1]).padStart(2,'0'):'';
   return{mon,wd,students,teacher:g('C'),halaqa:g('H'),sup:g('K')};
 }
-function applyPath(s,txt){const d=S.def;let p=d.p,l=d.l;txt=String(txt||'').trim();
-  if(txt){const parts=txt.split(/[.\s]+/).filter(Boolean);const pc=parts[0];
-    let po=S.paths.find(x=>x.code===pc)||S.paths.find(x=>nname(x.name)===nname(txt));
-    if(!po&&pc){po={code:pc,name:pc};S.paths.push(po)}
-    if(po){p=po.code;if(po.nolevel)l='';else{const lc=parts[1];const lo=S.levels.find(x=>x.code===lc)||S.levels.find(x=>nname(x.name)===nname(lc||''));l=lo?lo.code:S.levels[0].code}}}
+function unkP(){let p=S.paths.find(x=>x.code==='؟');if(!p){p={code:'؟',name:'غير محدد',nolevel:true};S.paths.push(p)}return p.code}
+function unkL(){let l=S.levels.find(x=>x.code==='؟');if(!l){l={code:'؟',name:'غير محدد'};S.levels.push(l)}return l.code}
+function applyPath(s,txt){let p,l;txt=String(txt||'').trim();
+  if(txt){const parts=txt.split(/[.\s]+/).filter(Boolean),pc=parts[0];
+    const po=S.paths.find(x=>x.code===pc)||S.paths.find(x=>nname(x.code)===nname(pc||''))||S.paths.find(x=>nname(x.name)===nname(txt));
+    if(po&&po.code!=='؟'){p=po.code;if(po.nolevel)l='';else{const lc=parts[1],lo=S.levels.find(x=>x.code===lc)||S.levels.find(x=>nname(x.code)===nname(lc||''))||S.levels.find(x=>nname(x.name)===nname(lc||''));l=lo&&lo.code!=='؟'?lo.code:unkL()}}}
+  if(!p){p=unkP();l=''}
   s.path=p;s.level=noLvl(p)?'':l}
 async function importXlsx(f){
   if(!window.JSZip){toast('المكتبة غير محمّلة');return}
@@ -617,13 +626,14 @@ async function buildXlsx(mons,hs){
     const hn0=(h.name||'حلقة').replace(/[\[\]:*?\/\\]/g,'-'),mo=+mon.split('-')[1],sfx=' '+mo,sfx2=' '+mo+'-'+mon.split('-')[0];
     let nm=hn0.slice(0,31-sfx.length)+sfx;if(used.has(nm.toLowerCase()))nm=hn0.slice(0,31-sfx2.length)+sfx2;let c=2;const b0=nm;while(used.has(nm.toLowerCase()))nm=b0.slice(0,28)+'~'+c++;used.add(nm.toLowerCase());names.push(nm);
     const V={},CV={},st=h.students.slice(0,MAXS);
-    V.E2=monTxt(mon);for(let wi=0;wi<5;wi++){const q=(S.wd||{})[wkKey(mon,wi+1)];if(q)V['D'+(HR[wi]-2)]='من '+q.f+' إلى '+q.t}if(S.teacher)V.C2=S.teacher;V.H2=h.name;if(h.sup)V.K2=h.sup;
+    V.E2=monTxt(mon);for(let wi=0;wi<5;wi++){const q=(S.wd||{})[wkKey(mon,wi+1)];if(q){const r=HR[wi]-2;V['D'+r]='من:';V['E'+r]=q.f;V['F'+r]='إلى:';V['G'+r]=q.t}}if(S.teacher)V.C2=S.teacher;V.H2=h.name;if(h.sup)V.K2=h.sup;
     st.forEach((s,i)=>{const g=gKey(s);V['C'+(8+i)]=s.name;if(g)V['D'+(8+i)]=g;
       for(let wi=0;wi<5;wi++){const r=HR[wi]+1+i;if(wi){CV['C'+r]=s.name;CV['D'+r]=g}const e=entH(h,mon,wi+1,s.id);
-        [['E','hifz'],['G','rev'],['I','les'],['J','int'],['K','exam'],['L','track']].forEach(([col,f])=>{if(f==='int'&&isBig(s.path))return;const v=e[f];if(v!==''&&v!=null&&isFinite(Number(v)))V[col+r]=Number(v)})}});
+        [['E','hifz'],['G','rev'],['I','les'],['J','int'],['K','exam'],['L','track']].forEach(([col,f])=>{if(f==='int'&&isBig(s.path))return;const v=e[f];if(v!==''&&v!=null&&isFinite(Number(v)))V[col+r]=Number(v)});if(hasData(e)&&V['L'+r]===undefined)V['L'+r]=1}});
     let x=sheet0.replace(/<customSheetViews>[\s\S]*?<\/customSheetViews>/,'').replace(/ xr:uid="[^"]*"/g,'');if(k)x=x.replace(' tabSelected="1"','');x=x.replace(/<c r="([EF]2)" s="1"\s*\/>/g,'<c r="$1" s="2"/>').replace(/<mergeCells count="(\d+)">/,(m,n)=>'<mergeCells count="'+(+n+1)+'"><mergeCell ref="E2:F2"/>');
     const nn=oldN.map(o=>k?o+'_'+(k+1):o);oldN.forEach((o,t)=>{if(k)x=x.split(o+'[').join(nn[t]+'[')});
-    x=x.replace(/<c r="([A-Z]+\d+)"([^>]*?)\s*\/>/g,(m,ref,a)=>{if(!(ref in V))return m;const v=V[ref];return typeof v==='number'?`<c r="${ref}"${a}><v>${v}</v></c>`:`<c r="${ref}"${a} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`});
+    x=x.replace('<col min="5" max="5" width="7.71484375"','<col min="5" max="5" width="11.5"').replace('<col min="7" max="7" width="9.40625"','<col min="7" max="7" width="11.5"');
+    x=x.replace(/<c r="([A-Z]+\d+)"([^>]*?)\s*\/>/g,(m,ref,a)=>{if(!(ref in V))return m;if(/^[D-G](5|44|83|122|161)$/.test(ref))a=a.replace(/ s="\d+"/,' s="4"');const v=V[ref];return typeof v==='number'?`<c r="${ref}"${a}><v>${v}</v></c>`:`<c r="${ref}"${a} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`});
     x=x.replace(/<c r="([A-Z]+\d+)"([^>]*)>(<f[^>]*?(?:\/>|>[^<]*<\/f>))<v\s*\/><\/c>/g,(m,ref,at,f)=>(ref in CV&&CV[ref]!=='')?`<c r="${ref}"${at}>${f}<v>${xe(CV[ref])}</v></c>`:m);
     z.file('xl/worksheets/sheet'+(k+1)+'.xml',x);
     let rel='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
