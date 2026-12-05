@@ -173,9 +173,9 @@ button:active{transform:scale(.93)}
 @keyframes navp{0%{transform:scale(.7)}100%{transform:translateY(-2px) scale(1.15)}}
 
 /* ===== مميزات التطبيق ===== */
-.fbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:-4px 0 10px;padding:2px 10px 8px;border:0;background:none;cursor:pointer;font:inherit;font-weight:800;font-size:15px;letter-spacing:.3px}
+.fbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:-4px 0 10px;padding:2px 10px 8px;border:0;background:none;cursor:pointer;font:inherit;font-weight:800;font-size:13px;letter-spacing:.3px}
 .fbtn .tx{background:linear-gradient(100deg,#8a5a06 0%,#c8861a 25%,#f0b93c 50%,#c8861a 75%,#8a5a06 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 6px rgba(233,185,73,.4))}
-.fbtn .st2{font-size:12px;color:#e0a82e;filter:drop-shadow(0 0 5px rgba(233,185,73,.7))}
+.fbtn .st2{font-size:10px;color:#e0a82e;filter:drop-shadow(0 0 5px rgba(233,185,73,.7))}
 .fbtn:active{transform:scale(.96)}
 @media(prefers-color-scheme:dark){.fbtn .tx{background-image:linear-gradient(100deg,#c8861a 0%,#f0b93c 30%,#ffe9a6 50%,#f0b93c 70%,#c8861a 100%)}}
 .fm{position:fixed;inset:0;z-index:60;background:rgba(3,12,30,.68);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));direction:rtl}
@@ -338,7 +338,7 @@ const isEnc=b=>b&&b.length>512&&b[0]===0xD0&&b[1]===0xCF&&b[2]===0x11&&b[3]===0x
 return{encrypt,decrypt,isEnc,ecb,cfbRead,cfbWrite}})();
 
 const XPW='113355';
-const KEY='muallim-v1',MAXS=35,VER='21';
+const KEY='muallim-v1',MAXS=35,VER='22';
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0},rnd=v=>Math.round((+v+Number.EPSILON)*100)/100;
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
