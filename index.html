@@ -338,7 +338,7 @@ const isEnc=b=>b&&b.length>512&&b[0]===0xD0&&b[1]===0xCF&&b[2]===0x11&&b[3]===0x
 return{encrypt,decrypt,isEnc,ecb,cfbRead,cfbWrite}})();
 
 const XPW='113355';
-const KEY='muallim-v1',MAXS=35,VER='23';
+const KEY='muallim-v1',MAXS=35,VER='24';
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0},rnd=v=>Math.round((+v+Number.EPSILON)*100)/100;
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
@@ -534,11 +534,11 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]
         const o=await box('الملف جاهز للمشاركة',`<div class="sub" style="word-break:break-all">${esc(r.name)}</div><div class="sub" style="margin-top:6px">اضغط «مشاركة» ثم اختر واتساب أو تلغرام.</div>`,'<button class="btn pri" style="flex:1" data-x="share">مشاركة</button><button class="btn" data-x="no">إغلاق</button>');
         o.onclick=async e=>{const x=e.target.dataset.x;if(e.target===o||x==='no'){o.remove();return}if(x!=='share')return;
           if(!navigator.share){toast('هذا المتصفح لا يدعم المشاركة المباشرة، استخدم زر التنزيل ثم أرسل الملف من التنزيلات');return}
-          const f2=new File([r.blob],'halaqa.xlsx',{type:r.blob.type});let last=null;
-          for(const ff of [f,f2]){
-            try{if(navigator.canShare&&!navigator.canShare({files:[ff]})){last={name:'Unsupported'};continue}await navigator.share({files:[ff],title:ff.name});o.remove();return}
-            catch(er){if(er&&er.name==='AbortError')return;last=er}}
-          toast(last&&last.name==='Unsupported'?'هذا الجهاز لا يدعم مشاركة ملفات Excel مباشرة، استخدم زر التنزيل':'تعذّرت المشاركة ('+((last&&last.name)||'خطأ')+')، استخدم زر التنزيل')};return}
+          const MT='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',V=[[f,1],[new File([r.blob],'halaqa.xlsx',{type:MT}),0],[new File([r.blob],'halaqa.xlsx',{type:MT}),2]];
+          const k=(o._try=(o._try||0)),[ff,tt]=V[k%3];o._try=k+1;
+          try{const d={files:[ff]};if(tt===1)d.title=r.name;if(tt===2)d.text='halaqa';if(navigator.canShare&&!navigator.canShare(d)){toast('الجهاز لا يقبل هذا الملف للمشاركة (محاولة '+(k%3+1)+'). اضغط مشاركة مرة أخرى أو استخدم التنزيل');return}
+            await navigator.share(d);o.remove()}
+          catch(er){if(er&&er.name==='AbortError')return;toast('تعذّرت المشاركة ('+((er&&er.name)||'خطأ')+(er&&er.message?': '+String(er.message).slice(0,60):'')+') محاولة '+(k%3+1)+' — اضغط مشاركة مرة أخرى أو استخدم التنزيل')}};return}
       dl(r.blob,r.name);toast('تم تجهيز الملف')}catch(e){toast('تعذّر التصدير')}finally{ui.xbusy=false}return}
   if(a==='bk'){dl(new Blob([JSON.stringify(S)],{type:'application/json'}),`نسخة ارتقاء المعلم ${today()}.json`);try{localStorage.setItem(LB,String(Date.now()))}catch(e){}render();return}
   if(a==='reset'){if(!ask('reset'))return;localStorage.removeItem(KEY);localStorage.removeItem(BAK);localStorage.removeItem(LB);location.reload();return}
